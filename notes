@@ -1,0 +1,75 @@
+
+where did we define state?
+state contains:
+
+order = {
+    executedQty,
+    sl_covered_qty,
+    status,
+    entry_status,   # if status and entry_status are the same?
+    entry_closing: bool,
+    last_update_ts
+}
+
+order["status"] in [
+    "FILLED",
+    "CANCELED",
+    "REJECTED",
+    "EXPIRED"
+]
+these are terminal status
+
+entry_terminal = order["status"] in TERMINAL_STATUSES
+
+
+
+
+
+
+state = {
+  strategy_id: {
+    "orders": {
+      order_key: {
+        # or            entryClientOrderId: { 
+        # instead of    order_key: {                ??
+
+        # --- identity ---
+        clientOrderId,
+        orderId,
+        caid, aid, ai,
+        "symbol": str,
+        "side": str,
+
+        # --- exchange truth ---
+        status,                 # exchange status
+        executedQty,            # accumulated fills
+        origQty,                # original order size
+
+        # --- SL tracking ---
+        "sl_price":         float,      # init wth None, Entry JSON must fill it in with 1st OR
+        "sl_buffer":        float,      # init with 0 or very small % - DRAFT - check and decide on this
+        "sl_covered_qty":   float,      # how much is already protected (init wth 0)
+        "sl_expected_qty":  float,      # SL placement ordered, in flight, via OR not yet confirmed AMOUNT (init wth 0)
+        "sl_pending":       bool,       # SL placement ordered, in flight, via OR not yet confirmed FLAG (inti wth False)
+
+        # --- lifecycle flags ---
+        "cancelling_remainder": bool,   # we initiated cancel (init wth False)
+        "entry_finalized": bool,        # system finished handling entry (init wth False)
+        "unfilledEntry_noPosition": bool,
+
+        # --- emergency ---
+        emergency_exit: bool,
+        protection_mode: "NONE" | "SL" | "EMERGENCY"
+
+        # --- timing ---
+        updated,                # last update timestamp
+
+        # --- raw ---
+        data                    # full payload
+      }
+    }
+  }
+}
+
+
+
